@@ -1,0 +1,35 @@
+{
+  "versao": "2026-07-16",
+  "fonte": "Tabela ANTT fornecida pela logística",
+  "vigencia_inicio": "2026-07-16",
+  "tarifas": {
+    "2": {
+      "coeficiente_km": "3.9826",
+      "carga_descarga": "451.84"
+    },
+    "3": {
+      "coeficiente_km": "5.0977",
+      "carga_descarga": "541.86"
+    },
+    "4": {
+      "coeficiente_km": "5.7822",
+      "carga_descarga": "588.86"
+    },
+    "5": {
+      "coeficiente_km": "6.6718",
+      "carga_descarga": "657.56"
+    },
+    "6": {
+      "coeficiente_km": "7.3547",
+      "carga_descarga": "671.93"
+    },
+    "7": {
+      "coeficiente_km": "8.0927",
+      "carga_descarga": "831.66"
+    },
+    "9": {
+      "coeficiente_km": "9.2027",
+      "carga_descarga": "903.32"
+    }
+  }
+}
