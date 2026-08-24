@@ -1,14 +1,9 @@
-from mcp.server.mcpserver import MCPServer
+from mcp.server import MCPServer
 from app.models.cotacao import CotacaoRequest
 from app.services.cotacao_service import calcular_cotacao
 
 
-mcp = MCPServer(
-    "Frete API MCP",
-    description=(
-        "Servidor MCP para cálculo de cotações de frete rodoviário."
-    ),
-)
+mcp = MCPServer("Frete API")
 
 
 @mcp.tool()
@@ -22,13 +17,6 @@ async def calcular_cotacao_frete(
     urgencia: str = "normal",
     data_limite: str | None = None,
 ) -> dict:
-    """
-    Calcula uma cotação de frete rodoviário.
-
-    Valida CEPs, calcula rota, distância, duração,
-    pedágios estimados e aplica a tabela de frete.
-    """
-
     dados = CotacaoRequest(
         cep_origem=cep_origem,
         cep_destino=cep_destino,
