@@ -1,7 +1,12 @@
+import logging
+
 import httpx
 from fastapi import HTTPException
 
 from app.config import GOOGLE_MAPS_API_KEY
+
+
+logger = logging.getLogger(__name__)
 
 
 GOOGLE_ROUTES_URL = (
@@ -74,12 +79,16 @@ async def calcular_rota(
         )
 
     except httpx.HTTPStatusError as erro:
+        # O corpo do erro pode trazer dados do projeto no Google Cloud:
+        # fica no log do servidor e não vai para quem chamou a API.
+        logger.error(
+            "Google Routes respondeu %s: %s",
+            erro.response.status_code,
+            erro.response.text,
+        )
         raise HTTPException(
             status_code=502,
-            detail=(
-                "Erro no Google Routes: "
-                f"{erro.response.text}"
-            ),
+            detail="O serviço de rotas recusou a consulta.",
         )
 
     except httpx.HTTPError:
