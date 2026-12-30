@@ -4,6 +4,7 @@ from starlette.routing import Mount
 from mcp.server.transport_security import TransportSecuritySettings
 from app.mcp_server import mcp
 from app.routes.cotacao import router as cotacao_router
+from app.security import ExigirApiKey
 
 
 transport_security = TransportSecuritySettings(
@@ -62,6 +63,6 @@ app.include_router(cotacao_router)
 app.router.routes.append(
     Mount(
         "/mcp",
-        app=mcp_app,
+        app=ExigirApiKey(mcp_app),
     )
 )
