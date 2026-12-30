@@ -13,7 +13,7 @@ As mesmas regras também ficam disponíveis como ferramenta **MCP**, para que ag
 - Obtém distância, duração e estimativa de pedágio na Google Routes API
 - Calcula o frete por quilômetro e número de eixos, com custo de carga e descarga
 - Exige data limite quando o envio é urgente
-- Protege a rota de cotação com chave de API
+- Protege a rota de cotação e o servidor MCP com chave de API
 - Gera documentação interativa (Swagger) automaticamente
 
 ## Como funciona
@@ -86,7 +86,7 @@ A API responde em `http://127.0.0.1:8000`, e a documentação interativa fica em
 | `GET` | `/` | Mensagem de boas-vindas |
 | `GET` | `/health` | Verificação de disponibilidade |
 | `POST` | `/cotacao` | Calcula uma cotação (exige o cabeçalho `X-API-Key`) |
-| `POST` | `/mcp/` | Servidor MCP (Streamable HTTP) |
+| `POST` | `/mcp/` | Servidor MCP (Streamable HTTP; exige a chave) |
 
 ### Exemplo
 
@@ -130,7 +130,11 @@ A resposta traz os endereços, a rota, o detalhamento do cálculo e um resumo. O
 
 ## Uso com agentes de IA (MCP)
 
-O servidor MCP publica a ferramenta `calcular_cotacao_frete`, que recebe os mesmos campos de `POST /cotacao`. Os domínios e as origens aceitos ficam na lista `transport_security`, em `app/main.py`; ao publicar em outro endereço, inclua o seu domínio ali.
+O servidor MCP publica a ferramenta `calcular_cotacao_frete`, que recebe os mesmos campos de `POST /cotacao`.
+
+Toda chamada precisa da `FRETE_API_KEY`, no cabeçalho `X-API-Key` ou como `Authorization: Bearer sua-chave`. Clientes que só aceitam OAuth ou acesso sem autenticação não conseguem se conectar; nesse caso, use `POST /cotacao`.
+
+Os domínios e as origens aceitos ficam na lista `transport_security`, em `app/main.py`; ao publicar em outro endereço, inclua o seu domínio ali.
 
 ## Testes
 
@@ -138,7 +142,7 @@ O servidor MCP publica a ferramenta `calcular_cotacao_frete`, que recebe os mesm
 python -m pytest -v
 ```
 
-São 9 testes, que cobrem o cálculo, a validação dos dados, a autenticação e o endpoint completo. O ViaCEP e a Google Routes são simulados, então os testes não gastam cota nem usam a internet. As variáveis de ambiente precisam existir, mas podem ter qualquer valor.
+São 18 testes, que cobrem o cálculo, a validação dos dados, a autenticação da API e do MCP e o endpoint completo. O ViaCEP e a Google Routes são simulados, então os testes não gastam cota nem usam a internet. As variáveis de ambiente precisam existir, mas podem ter qualquer valor.
 
 ## Estrutura
 
@@ -148,7 +152,7 @@ app/
 ├── main.py           Aplicação FastAPI e montagem do MCP
 ├── mcp_server.py     Ferramenta MCP de cotação
 ├── config.py         Variáveis de ambiente
-├── security.py       Validação da chave de API
+├── security.py       Verificação da chave na API e no MCP
 ├── data/             Tabela de frete em JSON
 ├── models/           Contratos de entrada e saída (Pydantic)
 ├── routes/           Rota /cotacao

@@ -13,7 +13,7 @@ The same rules are also exposed as an **MCP** tool, so AI agents can request quo
 - Gets distance, duration and a toll estimate from the Google Routes API
 - Calculates freight per kilometer and number of axles, plus loading and unloading costs
 - Requires a deadline for urgent shipments
-- Protects the quote route with an API key
+- Protects the quote route and the MCP server with an API key
 - Generates interactive documentation (Swagger) automatically
 
 ## How it works
@@ -86,7 +86,7 @@ The API runs at `http://127.0.0.1:8000`, with interactive docs at `http://127.0.
 | `GET` | `/` | Welcome message |
 | `GET` | `/health` | Health check |
 | `POST` | `/cotacao` | Calculates a quote (requires the `X-API-Key` header) |
-| `POST` | `/mcp/` | MCP server (Streamable HTTP) |
+| `POST` | `/mcp/` | MCP server (Streamable HTTP; requires the key) |
 
 ### Example
 
@@ -142,7 +142,11 @@ The response includes the addresses, the route, the calculation breakdown and a 
 
 ## Using it with AI agents (MCP)
 
-The MCP server publishes the `calcular_cotacao_frete` tool, which takes the same fields as `POST /cotacao`. Accepted hosts and origins are listed in `transport_security`, in `app/main.py`; if you deploy to another address, add your domain there.
+The MCP server publishes the `calcular_cotacao_frete` tool, which takes the same fields as `POST /cotacao`.
+
+Every call needs the `FRETE_API_KEY`, in the `X-API-Key` header or as `Authorization: Bearer your-key`. Clients that only support OAuth or unauthenticated access cannot connect; in that case, use `POST /cotacao`.
+
+Accepted hosts and origins are listed in `transport_security`, in `app/main.py`; if you deploy to another address, add your domain there.
 
 ## Tests
 
@@ -150,7 +154,7 @@ The MCP server publishes the `calcular_cotacao_frete` tool, which takes the same
 python -m pytest -v
 ```
 
-There are 9 tests covering the calculation, data validation, authentication and the full endpoint. ViaCEP and Google Routes are mocked, so tests use no quota and no network. The environment variables must exist, but any value works.
+There are 18 tests covering the calculation, data validation, API and MCP authentication, and the full endpoint. ViaCEP and Google Routes are mocked, so tests use no quota and no network. The environment variables must exist, but any value works.
 
 ## Project structure
 
@@ -160,7 +164,7 @@ app/
 ├── main.py           FastAPI app and MCP mount
 ├── mcp_server.py     MCP quote tool
 ├── config.py         Environment variables
-├── security.py       API key check
+├── security.py       Key check for the API and MCP
 ├── data/             Freight table in JSON
 ├── models/           Input and output contracts (Pydantic)
 ├── routes/           /cotacao route
